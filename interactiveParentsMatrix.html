@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Matrix</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;padding:20px;background:#fff;color:#2C2C2A;}
+.wrap{max-width:900px;margin:0 auto;}
+.title{font-size:18px;font-weight:700;text-align:center;margin-bottom:12px;color:#1a3a5c;}
+.legend{display:flex;gap:14px;margin-bottom:10px;justify-content:center;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#5F5E5A;}
+.leg-dot{width:10px;height:10px;border-radius:50%;}
+.outer{border:2px solid #b0c4d8;border-radius:4px;overflow:hidden;background:#d6e4f0;}
+.body-grid{display:grid;grid-template-columns:52px repeat(6,1fr);}
+.risk-lbl{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:700;padding:4px 2px;background:#d6e4f0;border-right:2px solid #b0c4d8;border-bottom:1px solid #b0c4d8;color:#1a3a5c;text-align:center;line-height:1.2;}
+.cell{min-height:58px;border-left:1px solid #b0c4d8;border-bottom:1px solid #b0c4d8;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center;padding:5px 4px;cursor:pointer;transition:transform 0.1s,filter 0.1s;line-height:1.3;color:#2C2C2A;font-weight:600;}
+.cell:hover{filter:brightness(0.93);transform:scale(1.03);z-index:2;}
+.cell.empty{background:#d8d0c0;cursor:default;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,0.04) 0px,rgba(0,0,0,0.04) 1px,transparent 1px,transparent 6px);}
+.cell.empty:hover{filter:none;transform:none;}
+.cell.low{background:#B8DFA0;color:#1E4A08;}
+.cell.med{background:#F5D070;color:#5C3400;}
+.cell.high{background:#E86050;color:#fff;}
+.cell.selected{outline:2px solid #378ADD;outline-offset:-2px;z-index:3;}
+.cell-text{font-size:10px;line-height:1.3;font-weight:600;}
+.col-h{font-size:11px;font-weight:700;text-align:center;padding:6px 3px;border-left:1px solid #b0c4d8;display:flex;align-items:center;justify-content:center;line-height:1.2;color:white;background:#1a3a5c;cursor:pointer;transition:filter 0.15s;}
+.col-h:hover{filter:brightness(1.25);}
+.start-row{display:flex;align-items:center;gap:8px;margin-top:8px;padding-left:4px;}
+.start-arrow{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-bottom:20px solid #cc0000;}
+.start-label{font-size:16px;font-weight:700;color:#cc0000;}
+
+/* Panel area */
+.panels{display:flex;gap:14px;margin-top:14px;align-items:flex-start;}
+.tip-panel{flex:1;padding:14px 18px;border-radius:8px;border:1px solid #D3D1C7;background:#fff;min-height:80px;}
+.tip-panel h3{font-size:13px;font-weight:700;margin:0 0 6px;color:#1a3a5c;}
+.tip-panel p{font-size:12px;color:#444;margin:0;line-height:1.7;}
+.placeholder{font-size:12px;color:#888780;font-style:italic;}
+
+/* Flashcard */
+.flashcard{width:300px;flex-shrink:0;border-radius:10px;border:2px solid #1a3a5c;background:#fff;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,0.12);display:none;}
+.flashcard.visible{display:block;}
+.fc-header{background:#1a3a5c;color:#fff;padding:10px 14px;}
+.fc-header .fc-setting{font-size:10px;opacity:0.75;text-transform:uppercase;letter-spacing:0.5px;}
+.fc-header .fc-title{font-size:13px;font-weight:700;margin-top:2px;}
+.fc-body{padding:12px 14px;max-height:320px;overflow-y:auto;}
+.fc-body ol{padding-left:16px;}
+.fc-body li{font-size:11px;color:#333;line-height:1.6;margin-bottom:4px;}
+.fc-body ul{padding-left:16px;}
+.fc-body ul li{font-size:11px;color:#333;line-height:1.6;margin-bottom:3px;}
+.fc-note{font-size:10.5px;color:#555;font-style:italic;margin-top:8px;padding-top:8px;border-top:1px solid #eee;line-height:1.5;}
+
+/* Skills card (column header click) */
+.skills-card{width:340px;flex-shrink:0;border-radius:10px;border:2px solid #1a3a5c;background:#fff;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,0.12);display:none;}
+.skills-card.visible{display:block;}
+.sc-header{background:#1a3a5c;color:#fff;padding:10px 14px;font-size:13px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:0.5px;}
+.sc-body{padding:10px 12px;max-height:340px;overflow-y:auto;}
+.sc-table{width:100%;border-collapse:collapse;font-size:10.5px;}
+.sc-table th{background:#e8eef5;color:#1a3a5c;font-weight:700;padding:5px 7px;text-align:left;border:0.5px solid #ccd6e0;}
+.sc-table td{padding:5px 7px;border:0.5px solid #ccd6e0;vertical-align:top;color:#333;line-height:1.5;}
+.sc-table tr:nth-child(even) td{background:#f7f9fc;}
+.sc-table td ul{padding-left:14px;margin:0;}
+.sc-table td ul li{font-size:10.5px;color:#333;line-height:1.6;margin-bottom:2px;list-style-type:disc;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="title">Parents Practice Planning Matrix</div>
+<div class="legend">
+  <span class="leg"><span class="leg-dot" style="background:#B8DFA0"></span>Lower complexity</span>
+  <span class="leg"><span class="leg-dot" style="background:#F5D070"></span>Medium complexity</span>
+  <span class="leg"><span class="leg-dot" style="background:#E86050"></span>Higher complexity</span>
+  <span class="leg"><span class="leg-dot" style="background:#d8d0c0"></span>Not applicable</span>
+  <span class="leg" style="color:#1a3a5c;font-weight:600;">↓ Click column header for skills list</span>
+</div>
+
+<div class="outer">
+  <div style="display:grid;grid-template-columns:52px repeat(6,1fr);border-bottom:1px solid #b0c4d8;">
+    <div style="background:#d6e4f0;border-right:2px solid #b0c4d8;"></div>
+    <div style="grid-column:2/8;background:#d6e4f0;text-align:center;font-size:13px;font-weight:700;padding:6px;color:#1a3a5c;">Setting</div>
+  </div>
+  <div style="display:grid;grid-template-columns:52px repeat(6,1fr);border-bottom:2px solid #b0c4d8;">
+    <div style="background:#d6e4f0;border-right:2px solid #b0c4d8;"></div>
+    <div class="col-h" onclick="showSkills('Empty Parking Lot')">Empty<br>Parking Lot</div>
+    <div class="col-h" onclick="showSkills('Residential')">Residential</div>
+    <div class="col-h" onclick="showSkills('Residential / Business')">Residential<br>/ Business</div>
+    <div class="col-h" onclick="showSkills('Downtown City')">Downtown<br>City</div>
+    <div class="col-h" onclick="showSkills('Freeways')">Freeways</div>
+    <div class="col-h" onclick="showSkills('Rural Roads')">Rural Roads</div>
+  </div>
+  <div class="body-grid" id="bodyGrid"></div>
+</div>
+
+<div class="start-row">
+  <div class="start-arrow"></div>
+  <span class="start-label">Start</span>
+</div>
+
+<div class="panels">
+  <div class="tip-panel" id="tipPanel">
+    <p class="placeholder">Click any colored cell to see a practice tip and sample drive flashcard.</p>
+  </div>
+  <div class="flashcard" id="flashcard">
+    <div class="fc-header">
+      <div class="fc-setting" id="fc-setting"></div>
+      <div class="fc-title" id="fc-title"></div>
+    </div>
+    <div class="fc-body" id="fc-body"></div>
+  </div>
+  <div class="skills-card" id="skillsCard">
+    <div class="sc-header" id="sc-header"></div>
+    <div class="sc-body" id="sc-body"></div>
+  </div>
+</div>
+
+</div>
+<script>
+const settings=["Empty Parking Lot","Residential","Residential / Business","Downtown City","Freeways","Rural Roads"];
+
+const rows=[
+  {lbl:"Highest Complexity",span:3,cells:[null,null,null,null,{r:"high",t:"Night, poor conditions",fc:"epl-wheretobegin"},{r:"high",t:"Night, poor conditions",fc:"rr-sd1"}]},
+  {lbl:"",span:0,cells:[null,null,null,{r:"high",t:"Night, poor conditions",fc:"dt-sd24"},{r:"high",t:"Heavier traffic, day, poor conditions",fc:"fw-sd3"},{r:"high",t:"Day, poor conditions",fc:"rr-sd2"}]},
+  {lbl:"",span:0,cells:[null,null,{r:"high",t:"Night, poor conditions",fc:"rb-sd1"},{r:"high",t:"Day, poor conditions",fc:"dt-sd1"},{r:"high",t:"Light traffic, day, poor conditions",fc:"fw-sd2"},{r:"high",t:"Night, good conditions, gravel road",fc:"rr-sd2"}]},
+  {lbl:"Complexity Level",span:3,cells:[null,{r:"high",t:"Night, poor conditions",fc:"res-sd3"},{r:"med",t:"Day, poor conditions",fc:"rb-sd1"},{r:"high",t:"Heavier traffic, night, good conditions",fc:"dt-sd1"},{r:"high",t:"Heavier traffic, night, good conditions",fc:"fw-sd3"},{r:"med",t:"Night, good conditions, paved road",fc:"rr-sd1"}]},
+  {lbl:"",span:0,cells:[null,{r:"med",t:"Day, poor conditions",fc:"res-sd2"},{r:"high",t:"Heavier traffic, night, good conditions",fc:"rb-sd4"},{r:"med",t:"Light traffic, night, good conditions",fc:"dt-sd2"},{r:"med",t:"Light traffic, night, good conditions",fc:"fw-sd1"},{r:"med",t:"Day, good conditions, gravel road",fc:"rr-sd2"}]},
+  {lbl:"",span:0,cells:[{r:"low",t:"Poor conditions",fc:"epl-sd1"},{r:"med",t:"Night, good conditions",fc:"res-sd1"},{r:"med",t:"Light traffic, night, good conditions",fc:"rb-sd2"},{r:"high",t:"Heavier traffic, day, good conditions",fc:"dt-sd1"},{r:"high",t:"Heavier traffic, day, good conditions",fc:"fw-sd3"},{r:"high",t:"Heavier traffic, day, good conditions, paved road",fc:"rr-sd1"}]},
+  {lbl:"Lowest Complexity",span:2,cells:[{r:"low",t:"Night",fc:"epl-sd1"},{r:"med",t:"Heavier traffic, day, good conditions",fc:"res-sd1"},{r:"med",t:"Heavier traffic, day, good conditions",fc:"rb-sd2"},{r:"med",t:"Light, traffic, day, good conditions",fc:"dt-sd1"},{r:"med",t:"Light traffic, day, good conditions",fc:"fw-sd3"},{r:"med",t:"Light traffic, day, good conditions, paved road",fc:"rr-sd1"}]},
+  {lbl:"",span:0,cells:[{r:"low",t:"Day",fc:"epl-wheretobegin"},{r:"low",t:"Light traffic, day, good conditions",fc:"res-wheretobegin"},{r:"low",t:"Light traffic, day, good conditions",fc:"rb-wheretobegin"},null,null,null]},
+];
+
+// ── Tips ────────────────────────────────────────────────────────────
+const cellTips={
+  "Empty Parking Lot":{
+    "Day":"Use the empty parking lot to check your teen's basic skills — ask them to drive to different spots, practice smooth starts and stops, and make sure steering and braking are straight and controlled.",
+    "Night":"Once daytime parking lot skills are solid, repeat the same checks at night to make sure your teen can steer smoothly, brake safely, and back up while scanning for hazards in reduced visibility.",
+    "Poor conditions":"Practice smooth braking and steering control in the parking lot on a wet or slippery surface so your teen knows how to respond before facing these conditions on the road."
+  },
+  "Residential":{
+    "Light traffic, day, good conditions":"Begin on quiet, mostly straight residential streets where your teen can focus on staying centered in the lane, maintaining a safe speed, checking mirrors, and stopping completely at intersections.",
+    "Night":"On familiar residential streets at night, coach your teen to use headlights correctly, slow down for reduced visibility, and scan intersections more carefully before entering.",
+    "Night, good conditions":"On residential streets at night in good conditions, have your teen practice navigating stop signs and intersections with reduced lighting, making sure they slow down and check all directions before proceeding.",
+    "Heavier traffic, day, good conditions":"As traffic increases on residential streets, coach your teen to stay aware of parked cars, cyclists, and pedestrians while maintaining a safe following distance and consistent lane position.",
+    "Night, poor conditions":"In rain or poor conditions at night on residential streets, remind your teen to increase following distance, reduce speed below the limit, and take extra time scanning before turning.",
+    "Day, poor conditions":"Practice residential streets in rain or reduced visibility during the day, coaching your teen to slow down, turn on headlights, and leave more space between vehicles."
+  },
+  "Residential / Business":{
+    "Light traffic, day, good conditions":"Start with parking skills on business streets — practice pulling into and out of spaces, exiting parking lots safely onto the street, and parallel parking along the curb.",
+    "Heavier traffic, day, good conditions":"Practice driving in multiple lanes of traffic on business streets, coaching your teen to check blind spots frequently, maintain lane position, and signal before every lane change.",
+    "Light traffic, night, good conditions":"Repeat business street driving at night in lighter traffic, helping your teen adjust to reduced visibility while managing parked cars, pedestrians, and business entrances.",
+    "Heavier traffic, night, good conditions":"Combine heavier traffic with night conditions on business streets, coaching your teen to manage complex intersections and stay alert for pedestrians and cyclists who are harder to see.",
+    "Day, poor conditions":"Practice parking and driving on business streets in rain, coaching your teen to slow down in parking lots, leave extra space when pulling out onto the street, and watch for slippery surfaces.",
+    "Night, poor conditions":"In the most demanding business street conditions, coach your teen to handle reduced visibility alongside heavier traffic, making sure they use wipers, headlights, and defrost correctly."
+  },
+  "Downtown City":{
+    "Light, traffic, day, good conditions":"Begin downtown in light daytime traffic and coach your teen to watch for opening car doors, pedestrians crossing unexpectedly, bikes coming out of alleys, and one-way street signs.",
+    "Light traffic, day, good conditions":"Begin downtown in light daytime traffic and coach your teen to watch for opening car doors, pedestrians crossing unexpectedly, bikes coming out of alleys, and one-way street signs.",
+    "Light traffic, night, good conditions":"Practice downtown at night in lighter traffic, helping your teen anticipate hazards like pedestrians and cyclists that are much harder to spot in reduced visibility.",
+    "Heavier traffic, day, good conditions":"In heavier daytime downtown traffic, coach your teen to manage stop-and-go situations, deal with aggressive drivers competing for lanes, and navigate city intersections with limited sight lines.",
+    "Heavier traffic, night, good conditions":"Combine heavier downtown traffic with night conditions, coaching your teen to stay calm, scan constantly, and react safely to unpredictable pedestrians and complex intersections.",
+    "Day, poor conditions":"Practice downtown streets in rain during the day, coaching your teen to slow down in stop-and-go traffic, watch for pedestrians stepping off curbs, and navigate one-way streets carefully.",
+    "Heavier traffic, day, poor conditions":"In the most demanding downtown conditions, coach your teen to manage heavy traffic and poor weather at the same time, staying patient, scanning far ahead, and reacting early to hazards.",
+    "Night, poor conditions":"Downtown at night in poor conditions is the highest complexity — only attempt this once your teen is confident handling downtown traffic and night driving separately."
+  },
+  "Freeways":{
+    "Light traffic, day, good conditions":"Start freeway practice in light daytime traffic by focusing on selecting a safe gap to merge, matching the speed of traffic on the on-ramp, and maintaining a safe following distance in the lane.",
+    "Light traffic, night, good conditions":"Once basic freeway merging is comfortable, practice at night in light traffic and coach your teen to use headlights correctly and stay aware of vehicles that are harder to see at highway speeds.",
+    "Heavier traffic, day, good conditions":"In heavier daytime freeway traffic, coach your teen to maintain a larger space cushion, anticipate vehicles merging from on-ramps, and read and respond to signs quickly.",
+    "Heavier traffic, night, good conditions":"Practice heavier freeway traffic at night, coaching your teen to stay alert, avoid tailgating, and respond calmly when other vehicles cut in or merge unexpectedly.",
+    "Light traffic, day, poor conditions":"Practice freeway driving in rain during the day with light traffic, making sure your teen reduces speed, increases following distance significantly, and avoids sudden lane changes on wet pavement.",
+    "Heavier traffic, day, poor conditions":"In heavy freeway traffic in poor conditions, coach your teen to stay patient, avoid abrupt braking, keep a large following distance, and move to a less congested lane when possible.",
+    "Night, poor conditions":"Freeway driving at night in poor conditions is among the highest complexity — ensure your teen reduces speed well below the posted limit and stays highly alert for hazards at highway speeds."
+  },
+  "Rural Roads":{
+    "Light traffic, day, good conditions":"Start on paved rural roads during daylight and coach your teen to scan far ahead for animals and slow-moving vehicles, navigate narrow lanes, and adjust speed for the road type.",
+    "Day, good conditions, gravel road":"Introduce gravel roads during the day, talking through the risks of overcorrecting and loss of traction on loose surfaces and coaching your teen to reduce speed and steer gently.",
+    "Night, good conditions, paved road":"Practice paved rural roads at night and coach your teen to use high beams appropriately, scan for animals that are harder to see, and slow down for curves and hills with limited visibility.",
+    "Night, good conditions, gravel road":"Combine gravel roads with night driving, coaching your teen to drive slowly and smoothly, avoid sudden steering inputs on loose surfaces, and use high beams to spot animals early.",
+    "Light traffic, day, good conditions, paved road":"On lightly traveled paved rural roads, coach your teen to maintain a safe speed for the road conditions, stay alert for farm equipment or slow vehicles, and plan ahead for passing safely.",
+    "Heavier traffic, day, good conditions, paved road":"Practice rural roads with more traffic during the day, coaching your teen to manage passing situations carefully and stay aware of vehicles turning into driveways or farm entrances.",
+    "Night, poor conditions":"Practice rural roads at night in poor weather, coaching your teen to slow down well below the speed limit, spot hazards early in very limited visibility, and stay calm if the vehicle drifts toward the shoulder.",
+    "Day, poor conditions":"Practice rural roads in rain or poor visibility during the day, coaching your teen to slow down on curves, watch for mud or debris on the road, and increase stopping distance significantly."
+  }
+};
+
+// ── Flashcard content from the PDF ──────────────────────────────────
+const flashcards={
+  "epl-wheretobegin":{
+    setting:"Empty Parking Lots",
+    title:"Where to Begin",
+    items:[
+      "Point to different places in the parking lot and ask your teen to drive to them at a variety of speeds up to 25 mph.",
+      "Check that your teen starts and stops smoothly.",
+      "Check that your teen's steering and braking are smooth and straight.",
+      "Check that your teen is scanning and knows where the vehicle is in relation to objects in the parking lot.",
+      "Check that your teen drives smoothly through curves and turns.",
+      "Ask your teen to back up and watch that they check for hazards while driving smoothly to the target.",
+      "Note any skills where more practice is needed before your teen drives on roads."
+    ]
+  },
+  "epl-sd1":{
+    setting:"Empty Parking Lots",
+    title:"Sample Drive 1",
+    items:[
+      "Point to different places in the parking lot and ask your teen to drive to them. Focus on smooth starts and stops.",
+      "Choose some marked parking spaces and ask your teen to park in them, keeping the vehicle centered within the space's lines.",
+      "Ask your teen to drive around the perimeter of the parking lot. Focus on continuous and smooth steering movements and holding a safe vehicle position in the 'lane'.",
+      "Choose a direction for your teen to travel in and ask them to back out of a parking space and drive in that direction. Focus on smooth steering wheel movements."
+    ]
+  },
+  "res-wheretobegin":{
+    setting:"Residential Streets",
+    title:"Where to Begin",
+    items:[
+      "Plan a route on quiet, residential streets that are mostly straight with limited turns or intersections.",
+      "Ask your teen to exit the driveway or parking lot and enter the street.",
+      "Have your teen focus on keeping a safe lane position and speed. Ask your teen to stay in the center of the lane. Make sure your teen doesn't drive too close to the curb or the center of the road.",
+      "Coach your teen to move over safely when passing a pedestrian, bicyclist, or parked car on the road.",
+      "Watch your teen's speed and make sure they hold a safe and steady speed for the street, with only short glances at the speedometer."
+    ]
+  },
+  "res-sd1":{
+    setting:"Residential Streets",
+    title:"Sample Drive 1",
+    items:[
+      "Think about routes that allow your teen to keep working on skills previously practiced.",
+      "Have your teen practice scanning and communicating with others (signaling).",
+      "Include several intersections with stop signs or traffic lights where your teen can go straight or turn right.",
+      "Remind your teen to be aware of others on the road (vehicles, pedestrians, bicycles, etc.) and to use turn signals to communicate all intended moves."
+    ]
+  },
+  "res-sd2":{
+    setting:"Residential Streets",
+    title:"Sample Drive 2",
+    items:[
+      "Include several intersections in your route that require your teen to make a left turn (at stop signs and/or traffic lights). Guide your teen through selecting the correct lane position and scanning before turning.",
+      "Continue practicing scanning and speed control throughout the drive.",
+      "When comfortable, add in a mix of right and left turns to the route."
+    ]
+  },
+  "res-sd3":{
+    setting:"Residential Streets",
+    title:"Sample Drive 3",
+    items:[
+      "Create a route that includes intersections and opportunities to continue working on skills previously practiced plus areas with parked cars and other possible hazards.",
+      "During the drive, ask your teen to think about the hazards they see and how they will handle them."
+    ]
+  },
+  "rb-wheretobegin":{
+    setting:"Residential / Business Streets",
+    title:"Where to Begin",
+    items:[
+      "Avoid complex, multi-lane and higher speed roads at first.",
+      "Plan drives for low traffic times.",
+      "Include parking lots that will have traffic in them.",
+      "Have your teen make several rounds of the parking lot, responding safely to traffic and pedestrians.",
+      "Practice pulling into and backing out of parking spots.",
+      "Exit the parking lot using a right turn into traffic.",
+      "Include a variety of simple controlled intersections.",
+      "Practice right and left turns at intersections."
+    ]
+  },
+  "rb-sd1":{
+    setting:"Residential / Business Streets",
+    title:"Sample Drive 1",
+    items:[
+      "Plan a route that will allow your teen to continue practicing the skills from previous drives.",
+      "Include several locations during the drive where your teen can practice parking on the street.",
+      "Early in the drive, point out a location on the street and ask your teen to parallel park in that target space.",
+      "Near the end of the drive, ask your teen to choose a safe and legal place to park on the street and to park in that target space."
+    ]
+  },
+  "rb-sd2":{
+    setting:"Residential / Business Streets",
+    title:"Sample Drive 2",
+    items:[
+      "Include a mix of single and multiple lanes, controlled and uncontrolled right turns, but avoid left turns.",
+      "Start the drive at a time when traffic will be light to moderate.",
+      "During the drive check your teen's speed.",
+      "During the drive check the vehicle's position in the lane and in relation to other vehicles.",
+      "During the drive check the distance your teen is leaving between your vehicle and the vehicle ahead (following distance)."
+    ]
+  },
+  "rb-sd4":{
+    setting:"Residential / Business Streets",
+    title:"Sample Drive 4",
+    items:[
+      "Start the drive at a time of day with medium to medium-heavy traffic.",
+      "If possible in your area, include intersections where vehicles are not allowed to turn left and instead must turn right or go straight at the intersection and then make a U-turn at a location marked by a sign.",
+      "Guide your teen through the turn described above and point out the road signs that inform drivers about the turn.",
+      "When approaching similar turn situations later, only instruct your teen to go left at the next intersection so they practice recognizing and navigating the intersection without guidance."
+    ]
+  },
+  "dt-wheretobegin":{
+    setting:"Downtown – City Streets",
+    title:"Where to Begin",
+    items:[
+      "Plan a route that includes crosswalks, stop signs, traffic lights, and one-way streets.",
+      "Give your teen turn-by-turn directions during the drive, like 'turn right at the next stop sign'.",
+      "Ask your teen to think about hazards and how they will handle them.",
+      "After the drive, discuss hazards you and your teen saw and ask them to talk about how to handle them.",
+      "When your teen is ready, try giving them a destination and ask them to navigate to it without directions from you."
+    ]
+  },
+  "dt-sd1":{
+    setting:"Downtown – City Streets",
+    title:"Sample Drive 1",
+    items:[
+      "Plan a route that allows your teen to practice city driving skills. Include driving downtown in an area with frequent stops.",
+      "Give your teen turn-by-turn directions during the drive.",
+      "Have your teen practice scanning for pedestrians, bikes, or other cars entering the roadway.",
+      "Have your teen practice parking downtown — in an angled space on a street, in a parking lot that is not empty, in a parking structure/garage if available, and parallel on the street."
+    ]
+  },
+  "dt-sd2":{
+    setting:"Downtown – City Streets",
+    title:"Sample Drive 2",
+    items:[
+      "Guide your teen using only street names and turn directions, like 'turn right on Main Street'. This will give your teen practice searching for the correct street, checking the intersection type, checking the direction of traffic flow on streets, and making the turn safely.",
+      "Have your teen continue practicing scanning for pedestrians, delivery vehicles, and turning traffic.",
+      "Reinforce safe handling of aggressive or impatient drivers without reacting emotionally or unpredictably.",
+      "Practice maintaining safe following distance and lane position in stop-and-go traffic."
+    ]
+  },
+  "dt-sd24":{
+    setting:"Downtown – City Streets",
+    title:"Sample Drive 2–4",
+    items:[
+      "Guide your teen using only street names and turn directions to practice searching for correct streets and making turns safely.",
+      "Have your teen continue practicing scanning for pedestrians, delivery vehicles, and turning traffic.",
+      "Reinforce safe handling of aggressive or impatient drivers.",
+      "Practice maintaining safe following distance and lane position in stop-and-go traffic.",
+      "Give your teen a destination and ask them to plan a route and drive there without navigational guidance from you.",
+      "Encourage teen's independent handling of aggressive drivers, lane choices, and parking decisions."
+    ]
+  },
+  "fw-wheretobegin":{
+    setting:"Freeways",
+    title:"Where to Begin",
+    items:[
+      "Choose times and days when traffic is light, such as weekend mornings to begin.",
+      "Complete initial practice drives on simpler freeways, such as those with fewer entrances and exits and only two lanes.",
+      "Focus on two or three skills per drive and practice them specifically."
+    ],
+    note:"When your teen is ready: Add busy, urban freeways with 3 or more lanes in both directions and interchanges with other freeways. Practice using cruise control and talk about when it is okay to use it and when it is not safe. Add teen-planned and teen-navigated routes in light traffic."
+  },
+  "fw-sd1":{
+    setting:"Freeways",
+    title:"Sample Drive 1",
+    items:[
+      "Plan a route that avoids interchanges with other freeways and pick a time with light traffic volume.",
+      "Guide your teen through merging onto the freeway, checking mirrors, and blind spots, and accelerating at an appropriate rate.",
+      "Have your teen practice maintaining an appropriate speed and checking surroundings.",
+      "Identify an exit and guide teen through exiting at that ramp, including signaling appropriately and decelerating safely."
+    ]
+  },
+  "fw-sd2":{
+    setting:"Freeways",
+    title:"Sample Drive 2",
+    items:[
+      "Before starting the drive, ask your teen to discuss hazards they might see on the freeway and how to handle them.",
+      "If your teen plans to use cruise control when licensed, have them practice using it now. Before starting the drive, discuss situations where it is okay to use cruise control and where it should not be used.",
+      "When your teen is comfortably driving at a safe speed, practice lane changes without other cars around.",
+      "Practice passing a single vehicle at a time in light traffic."
+    ]
+  },
+  "fw-sd3":{
+    setting:"Freeways",
+    title:"Sample Drive 3",
+    items:[
+      "Plan a route that includes driving on a freeway with busier traffic volume to increase your teen's exposure to heavier, faster-moving traffic under your supervision.",
+      "Before starting the trip share your tips for scanning and reacting to traffic, including checking mirrors frequently, looking far ahead for slowing or braking vehicles, and planning lane changes early rather than reacting late."
+    ]
+  },
+  "rr-wheretobegin":{
+    setting:"Rural Roads",
+    title:"Where to Begin",
+    items:[
+      "Start in daylight and good weather.",
+      "Design a route on a paved road that will allow your teen to encounter some of the things in the table.",
+      "Practice identifying and handling rural road hazards. Ask your teen to describe hazards that might be encountered and how they will handle them.",
+      "Point out any hazards your teen misses and ask them to describe how to handle them."
+    ],
+    note:"When your teen is ready, add teen-planned and teen-navigated routes on rural roads."
+  },
+  "rr-sd1":{
+    setting:"Rural Roads",
+    title:"Sample Drive 1",
+    items:[
+      "Plan a route that includes paved two-lane country roads with varying curves and hills.",
+      "Practice adjusting speed for road conditions and limited visibility areas.",
+      "Identify hazards such as farm equipment, wildlife, cyclists, and narrow shoulders.",
+      "When your teen is ready, repeat portions of the drive at night or during light rain.",
+      "As your teen gains experience, stop giving them turn-by-turn directions and ask them to navigate."
+    ]
+  },
+  "rr-sd2":{
+    setting:"Rural Roads",
+    title:"Sample Drive 2",
+    items:[
+      "Plan a route that includes paved, gravel, and dirt roads.",
+      "Focus on smooth acceleration, braking, and steering to maintain traction on the different road surfaces.",
+      "Practice slowing before curves and avoiding sudden movements.",
+      "Encourage your teen to consistently scan for hazards such as potholes, wildlife, and unexpected visibility limitations.",
+      "When your teen is ready, practice the route at night and in mild or bad weather."
+    ]
+  }
+};
+
+// ── Skills tables from flashcard PDF ────────────────────────────────
+const skillsTables={
+  "Empty Parking Lot":{
+    rows:[
+      ["Awareness of vehicle blind spots","Demonstrate blind spots while teen sits in driver's seat with engine off"],
+      ["Start and stop","Use accelerator and brake smoothly"],
+      ["Steer smoothly","Keep vehicle centered over an imaginary straight line"],
+      ["Steer smoothly, scan, and look ahead","Look at intended path of travel and check mirrors and blind spots regularly while keeping vehicle moving straight ahead"],
+      ["Steer precisely and know vehicle dimensions","Park vehicle in middle of marked space"],
+      ["Turn and curve smoothly","Ease off accelerator/use brake to reduce speed when entering turn/curve; Use slight acceleration when exiting turn/curve"],
+      ["Back up","Complete the above skills while driving in reverse"]
+    ]
+  },
+  "Residential":{
+    rows:[
+      ["Enter residential streets from a parking lot or driveway","Scan for traffic; Select safe gap to enter traffic; Turn right and left; Back from driveway into street"],
+      ["Maintain lane position","Stay in center of lane – mirrors inside road lines; Share road"],
+      ["Maintain safe, consistent speed for conditions","Make uphill/downhill adjustments"],
+      ["Check mirrors","Check at regular intervals"],
+      ["Communicate with others","Use turn signal"],
+      ["Navigate simple intersections","Stop completely where required; Scan during approach; Slow gradually; Determine right-of-way; Choose safe gap; Steer smoothly through turns"],
+      ["Make turns","Turn from stop signs, traffic lights, and without stopping"]
+    ]
+  },
+  "Residential / Business":{
+    rows:[
+      ["Drive in areas with multiple lanes of traffic","Be aware of other vehicles and their locations; Check blind spots; Change lanes; Maintain safe following distance; Scan for vehicles entering street"],
+      ["Maintain appropriate lane position","React safely to pedestrians, bikes, parked vehicles, etc.; Maintain safe space between vehicles"],
+      ["Drive with heavier traffic than previously experienced","Keep vehicle centered in lane; Maintain a safe following distance"],
+      ["Change lanes","Check traffic all around for a safe gap; Signal lane change; Check blind spots; Hold speed or accelerate to safely and smoothly change lanes; Adjust speed to regain safe space; Decide when safe and legal to change lanes and/or pass"],
+      ["Navigate complex intersections","Yield to traffic and pedestrians; Obey traffic lights/signs and follow rules of road if no lights/signs; Make a right turn on red if allowed"]
+    ]
+  },
+  "Downtown City":{
+    rows:[
+      ["Deal with hazards from on-street parking","Cars entering or exiting parking spaces; Doors opening"],
+      ["Deal with delivery trucks and buses","People walking to and from vehicles; Traffic stopping suddenly"],
+      ["Deal with alleys","Cars or bikes coming out of alleys"],
+      ["Deal with pedestrians","Crossing street in crosswalks; Crossing street illegally"],
+      ["Navigate city intersections","Buildings and traffic limiting what can be seen; Odd street angles at some intersections limiting what can be seen"],
+      ["Deal with intense drivers","Aggressive or impatient drivers competing for lane and/or parking"],
+      ["Deal with heavy, stop-and-go traffic","Lane position; Following distance; Braking"],
+      ["Navigate city streets","One-way streets; Lanes that abruptly end or change to turn only"]
+    ]
+  },
+  "Freeways":{
+    rows:[
+      ["Enter a freeway","Match speed to traffic; Find a gap in traffic and merge into it"],
+      ["Drive with freeway traffic","Keep a safe speed; Change lanes; Follow at a safe distance; Select appropriate travel lanes; Pass slower traffic and be passed by faster traffic"],
+      ["Scan traffic","Search ahead for hazards and watch for brake lights; Use mirrors and vehicle alerts to check traffic and monitor blind spots; Watch for slow-moving or stopped vehicles"],
+      ["Accommodate entering traffic","Watch for merging traffic; Move or change speed for merging traffic"],
+      ["Exit a freeway","Use signal correctly; Maintain speed until exit land then slow safely for ramp"],
+      ["Use route markers and road signs to navigate","Check and understand signs and exit numbering; Select the current lane and watch for 'exit only' lanes"]
+    ]
+  },
+  "Rural Roads":{
+    rows:[
+      ["Drive with rural traffic","Watch for slow moving vehicles of all types (and horses and buggies); Be sure other vehicles can see and hear you; Travel at a safe speed for the conditions; Maintain lane position; Follow vehicles at a safe distance"],
+      ["Scan for hazards","Search far ahead and scan the roadside"],
+      ["Anticipate hazards","Poor road surface, potholes, water, or obstacles in the road; Soft or no shoulder; Blind spots from hills, curves, tall crops, and weeds; Hidden driveways; Fewer road signs and uncontrolled intersections; Animals in or entering the road"],
+      ["Drive on different road types","Gravel, dirt, narrow, and unlined/unmarked roads; Crowned/higher in middle of road"],
+      ["Pass a slow vehicle","Determine when legal to pass and when safe to pass; Safely pass a slow vehicle"]
+    ]
+  }
+};
+
+// ── Render grid ──────────────────────────────────────────────────────
+const grid=document.getElementById('bodyGrid');
+const tipPanel=document.getElementById('tipPanel');
+const flashcard=document.getElementById('flashcard');
+const skillsCard=document.getElementById('skillsCard');
+let selEl=null;
+
+rows.forEach((row,ri)=>{
+  const lbl=document.createElement('div');
+  lbl.className='risk-lbl';
+  if(row.lbl){
+    lbl.textContent=row.lbl;
+    if(row.lbl==="Highest Complexity") lbl.style.color='#cc0000';
+    if(row.lbl==="Lowest Complexity") lbl.style.color='#3B6D11';
+  }
+  if(row.span>1) lbl.style.gridRow='span '+row.span;
+  if(row.span===0) lbl.style.display='none';
+  grid.appendChild(lbl);
+
+  for(let ci=0;ci<6;ci++){
+    const cell=row.cells[ci]||null;
+    const div=document.createElement('div');
+    if(!cell){
+      div.className='cell empty';
+    } else {
+      div.className='cell '+cell.r;
+      const txt=document.createElement('span');
+      txt.className='cell-text';
+      txt.textContent=cell.t;
+      div.appendChild(txt);
+      const sName=settings[ci];
+      div.addEventListener('click',()=>{
+        if(selEl)selEl.classList.remove('selected');
+        div.classList.add('selected');
+        selEl=div;
+        skillsCard.classList.remove('visible');
+
+        // Tip
+        const st=cellTips[sName];
+        const tip=st?st[cell.t]:null;
+        const rw=cell.r==='low'?'Lower complexity':cell.r==='med'?'Medium complexity':'Higher complexity';
+        tipPanel.innerHTML='<h3>'+sName+' — '+cell.t+'</h3><p>'+(tip||'See the flashcard for guidance on this practice.')+'</p><p style="margin-top:6px;font-size:11px;color:#888;">→ Sample drive shown in flashcard</p>';
+
+        // Flashcard
+        const fc=flashcards[cell.fc];
+        if(fc){
+          document.getElementById('fc-setting').textContent=fc.setting;
+          document.getElementById('fc-title').textContent=fc.title;
+          let html='<ol>';
+          fc.items.forEach(item=>{ html+='<li>'+item+'</li>'; });
+          html+='</ol>';
+          if(fc.note) html+='<div class="fc-note">'+fc.note+'</div>';
+          document.getElementById('fc-body').innerHTML=html;
+          flashcard.classList.add('visible');
+        } else {
+          flashcard.classList.remove('visible');
+        }
+      });
+    }
+    grid.appendChild(div);
+  }
+});
+
+// ── Column header click → skills card ────────────────────────────────
+function showSkills(setting){
+  if(selEl)selEl.classList.remove('selected');
+  selEl=null;
+  flashcard.classList.remove('visible');
+  tipPanel.innerHTML='<p class="placeholder">Showing skills to practice for <strong>'+setting+'</strong>. Click any cell to see a practice tip.</p>';
+
+  const data=skillsTables[setting];
+  if(!data){skillsCard.classList.remove('visible');return;}
+  document.getElementById('sc-header').textContent=setting;
+  let html='<table class="sc-table"><thead><tr><th>Driving Skills</th><th>What to Work On</th></tr></thead><tbody>';
+  data.rows.forEach(r=>{
+    const skills = r[1].split(';').map(s=>s.trim()).filter(s=>s.length>0);
+    let skillHtml = skills.length > 1
+      ? '<ul>'+skills.map(s=>'<li>'+s+'</li>').join('')+'</ul>'
+      : r[1];
+    html+='<tr><td>'+r[0]+'</td><td>'+skillHtml+'</td></tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('sc-body').innerHTML=html;
+  skillsCard.classList.add('visible');
+}
+</script>
+</body>
+</html>
