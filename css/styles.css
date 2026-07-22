@@ -14,6 +14,7 @@ ul { margin:0; padding:0; }
 li { list-style:none; }
 
 .site-wrap { max-width:1400px; margin:0 auto; min-height:700px; }
+site-header { display:block; }
 
 /* ===================== TOP UTILITY BAR ===================== */
 #site-menu-container {
@@ -283,11 +284,48 @@ li { list-style:none; }
 .btn-secondary:hover { border-color:#0073e5; background:#f4f7fb; text-decoration:none; }
 
 .doc-figure {
-  margin:0;
+  margin:0 0 20px;
   border:1px solid #e2e6ea;
   border-radius:6px;
   padding:14px;
   background:#fafbfc;
+}
+.doc-figure:last-child { margin-bottom:0; }
+
+/* multi-page document carousel */
+.doc-carousel { position:relative; }
+.doc-carousel .doc-figure { margin:0; }
+.doc-slide { display:none; }
+.doc-slide.active { display:block; }
+
+.doc-arrow {
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:44px;
+  height:44px;
+  border:none;
+  border-radius:50%;
+  background:rgba(18,51,92,0.85);
+  color:#fff;
+  font-size:1.6rem;
+  line-height:1;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,0.25);
+  z-index:2;
+}
+.doc-arrow:hover { background:#12335c; }
+.doc-arrow.prev { left:10px; }
+.doc-arrow.next { right:10px; }
+
+.doc-page-indicator {
+  text-align:center;
+  margin-top:12px;
+  font-size:0.85rem;
+  color:#6b6b6b;
 }
 .doc-figure img {
   width:100%;
@@ -399,7 +437,7 @@ li { list-style:none; }
 
 /* ===================== MAIN CONTENT ===================== */
 main { padding:50px 20px 10px; }
-.intro-block { max-width:900px; margin:10px auto 40px; text-align:center; }
+.intro-block { max-width:900px; margin:100px auto 40px; text-align:center; }
 .intro-block h1 {
   font-family:"Oswald", sans-serif;
   font-weight:500;
@@ -408,6 +446,23 @@ main { padding:50px 20px 10px; }
   margin-bottom:14px;
 }
 .intro-block p { font-size:1.02rem; color:#3a3a3a; }
+
+.learner-intro { max-width:900px; margin:0 auto 50px; padding:0 20px; }
+.learner-intro h2 {
+  font-family:"Oswald", sans-serif;
+  font-weight:500;
+  font-size:1.6rem;
+  color:#12335c;
+  text-align:center;
+  margin-bottom:20px;
+}
+.learner-intro p {
+  font-size:1.02rem;
+  color:#3a3a3a;
+  line-height:1.7;
+  margin-bottom:16px;
+}
+.learner-intro p:last-child { margin-bottom:0; }
 
 .section-heading {
   font-family:"Oswald", sans-serif;
