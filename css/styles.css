@@ -237,6 +237,48 @@ site-header { display:block; }
 
 /* ===================== DOCUMENT PAGE ===================== */
 .doc-page { max-width:900px; margin:0 auto 60px; }
+.doc-page-wide { max-width:1100px; }
+
+/* poster / info-sheet gallery */
+.poster-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:28px;
+}
+@media (max-width:900px){ .poster-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .poster-grid{ grid-template-columns:1fr; } }
+
+.poster-card {
+  margin:0;
+  border:1px solid #e2e6ea;
+  border-radius:6px;
+  padding:14px;
+  background:#fafbfc;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+.poster-card img {
+  width:100%;
+  height:auto;
+  border:1px solid #e2e6ea;
+  background:#fff;
+  transition:box-shadow .2s, transform .2s;
+}
+.poster-card a:hover img {
+  box-shadow:0 8px 18px rgba(0,0,0,.12);
+  transform:translateY(-2px);
+}
+.poster-card figcaption {
+  font-family:"Oswald", sans-serif;
+  font-weight:500;
+  font-size:1rem;
+  color:#12335c;
+  margin:12px 0;
+}
+/* push the download button to the bottom so buttons align across a row */
+.poster-card .btn-download { margin-top:auto; }
 .doc-title {
   font-family:"Oswald", sans-serif;
   font-weight:500;
@@ -248,6 +290,48 @@ site-header { display:block; }
   font-size:1.02rem;
   color:#3a3a3a;
   margin:0 0 24px;
+}
+
+.doc-placeholder {
+  color:#9a9a9a;
+  font-style:italic;
+  margin:0;
+}
+.doc-subhead {
+  font-family:"Oswald", sans-serif;
+  font-weight:500;
+  font-size:1.3rem;
+  color:#12335c;
+  margin:28px 0 14px;
+}
+.doc-list {
+  margin:0 0 24px;
+  padding-left:4px;
+}
+.doc-list li {
+  position:relative;
+  padding-left:22px;            /* room for the bullet */
+  margin-bottom:12px;
+  font-size:1.02rem;
+  color:#3a3a3a;
+}
+/* draw the bullet ourselves so the global `li { list-style:none }`
+   reset can't hide it */
+.doc-list li::before {
+  content:"\2022";              /* • */
+  position:absolute;
+  left:4px;
+  color:#1c7a37;               /* parent-facing green */
+  font-weight:700;
+}
+.doc-callout {
+  border-left:4px solid #1c7a37;   /* the parent-facing green */
+  background:#f4f7fb;
+  padding:16px 20px;
+  margin:0;
+  font-size:1.05rem;
+  font-weight:600;
+  color:#12335c;
 }
 
 .doc-actions {

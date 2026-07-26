@@ -57,7 +57,7 @@ class SiteHeader extends HTMLElement {
               <li class="has-flyout">
                 <span class="sub-link">Practice Variety That Builds Over Time</span>
                 <ul class="flyout-menu">
-                  <li><a href="#">Practice Principles Overview</a></li>
+                  <li><a href="practice-principles-overview.html">Practice Principles Overview</a></li>
                   <li><a href="interactiveParentsMatrix.html">Parents' Planning Practice Matrix</a></li>
                   <li><a href="Parent's Practice Planning Matrix - Standalone.pdf" target="_blank">Downloadable Practice Matrix</a></li>
                 </ul>
@@ -67,8 +67,9 @@ class SiteHeader extends HTMLElement {
                 <span class="sub-link">Ideas For Each Drive</span>
                 <ul class="flyout-menu">
                   <li><a href="#">Flashcards</a></li>
-                  <li><a href="#">Hazard Detection</a></li>
-                  <li><a href="#">Links to Trusted Resources</a></li>
+                  <li><a href="posters.html">Info Sheets</a></li>
+                  <li><a href="hazard-detection.html">Hazard Detection</a></li>
+                  <li><a href="trusted-resources.html">Links to Trusted Resources</a></li>
                 </ul>
               </li>
 
@@ -81,12 +82,10 @@ class SiteHeader extends HTMLElement {
                 </ul>
               </li>
 
-              <li><a href="#">Posters</a></li>
-
             </ul>
           </li>
 
-          <li data-nav="beyond"><a href="#">Beyond Practice Drives</a></li>
+          <li data-nav="beyond"><a href="beyond-practice-drives.html">Beyond Practice Drives</a></li>
 
           <li data-nav="about"><a href="#">About This WebResource</a></li>
 
